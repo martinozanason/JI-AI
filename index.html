@@ -1,112 +1,500 @@
+﻿
 <!DOCTYPE html>
 <html lang="mg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JI AI</title>
+
 <style>
+:root {
+  --blue:#2563eb;
+  --violet:#7c3aed;
+  --cyan:#06b6d4;
+  --green:#10b981;
+  --orange:#f59e0b;
+  --bg:#ffffff;
+  --text:#202123;
+  --side:#f4f6fb;
+  --border:#e5e7eb;
+  --bubble:#f1f3f5;
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:#07152e;color:white;font-family:Arial,sans-serif}
-header{background:#102e60;padding:15px;display:flex;align-items:center;gap:12px}
-.logo{width:48px;height:48px;border-radius:50%;background:#1688ff;display:grid;place-items:center;font-size:20px;font-weight:bold;border:2px solid white}
-header h2{margin:0}
-header small{color:#b9d9ff}
-main{max-width:850px;margin:auto;padding:18px}
-.welcome{text-align:center;padding:25px 10px}
-.welcome h1{color:#62b5ff}
-.chat{height:48vh;overflow-y:auto;padding:12px;background:#0c2042;border-radius:15px}
-.msg{padding:12px 15px;margin:10px 0;border-radius:15px;max-width:85%;line-height:1.5}
-.bot{background:#193c70;margin-right:auto}
-.user{background:#087be5;margin-left:auto}
-.controls{display:flex;gap:8px;margin-top:12px}
-textarea{flex:1;resize:none;border-radius:12px;padding:13px;font-size:16px;min-width:0}
-button{background:#1688ff;color:white;border:0;padding:12px 17px;border-radius:12px;font-weight:bold;cursor:pointer}
-.menu{margin-top:18px;background:#102e60;padding:15px;border-radius:14px}
-.menu button{margin:5px}
-.settings{display:none;margin-top:15px;background:#0c2042;padding:16px;border-radius:14px}
-select{padding:10px;border-radius:8px;margin:8px}
-.note{color:#b8c9df;font-size:13px}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+body.dark{
+  --bg:#171717;
+  --text:#f5f5f5;
+  --side:#202123;
+  --border:#383838;
+  --bubble:#303030;
+}
+
+.app{display:flex;height:100vh;overflow:hidden}
+
+.sidebar{
+  width:260px;
+  background:var(--side);
+  border-right:1px solid var(--border);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:24px;
+  font-weight:bold;
+  color:var(--blue);
+  margin-bottom:28px;
+}
+
+.logo-icon{
+  background:linear-gradient(135deg,var(--blue),var(--violet),var(--cyan));
+  color:white;
+  padding:10px 13px;
+  border-radius:13px;
+}
+
+.new-chat,.settings-btn{
+  padding:13px;
+  border-radius:11px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  cursor:pointer;
+  text-align:left;
+  font-size:14px;
+}
+
+.menu-title{
+  margin-top:28px;
+  color:#888;
+  font-size:12px;
+}
+
+.history{margin-top:12px;overflow:auto}
+
+.history-item{
+  padding:11px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.history-item:hover{background:var(--bubble)}
+
+.sidebar-bottom{margin-top:auto}
+
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.topbar{
+  height:62px;
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+
+.topbar strong{
+  color:var(--blue);
+  font-size:19px;
+}
+
+.menu-mobile{
+  display:none;
+  background:none;
+  border:none;
+  color:var(--text);
+  font-size:24px;
+}
+
+.chat-area{
+  flex:1;
+  overflow-y:auto;
+  padding:25px 15px;
+}
+
+.welcome{
+  text-align:center;
+  margin:12vh auto 35px;
+  max-width:600px;
+}
+
+.welcome-logo{
+  width:75px;
+  height:75px;
+  margin:auto auto 20px;
+  border-radius:22px;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:30px;
+  font-weight:bold;
+  background:linear-gradient(135deg,var(--blue),var(--violet),var(--cyan));
+  box-shadow:0 7px 25px #2563eb44;
+}
+
+.welcome h1{font-size:28px}
+
+.welcome p{color:#888}
+
+.color-line{
+  display:flex;
+  justify-content:center;
+  gap:9px;
+  margin-top:20px;
+}
+
+.color-dot{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+}
+
+.messages{max-width:780px;margin:auto}
+
+.message{
+  display:flex;
+  margin:20px 0;
+}
+
+.message.user{justify-content:flex-end}
+
+.message-content{
+  max-width:80%;
+  padding:13px 17px;
+  border-radius:18px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.user .message-content{
+  background:#2563eb;
+  color:white;
+  border-bottom-right-radius:5px;
+}
+
+.bot .message-content{
+  background:var(--bubble);
+  border-left:4px solid var(--cyan);
+  border-bottom-left-radius:5px;
+}
+
+.input-section{
+  width:100%;
+  max-width:820px;
+  margin:auto;
+  padding:15px;
+}
+
+.input-box{
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:var(--bg);
+  box-shadow:0 3px 15px #0000000c;
+}
+
+textarea{
+  flex:1;
+  resize:none;
+  border:none;
+  outline:none;
+  background:transparent;
+  color:var(--text);
+  font-family:inherit;
+  font-size:15px;
+  padding:8px;
+  min-height:42px;
+  max-height:130px;
+}
+
+.send-btn{
+  width:43px;
+  height:43px;
+  border:0;
+  border-radius:13px;
+  color:white;
+  font-size:20px;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+}
+
+.note{
+  text-align:center;
+  color:#888;
+  font-size:11px;
+  margin-top:10px;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0009;
+  z-index:20;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal-box{
+  background:var(--bg);
+  color:var(--text);
+  width:100%;
+  max-width:420px;
+  padding:25px;
+  border-radius:18px;
+}
+
+.setting{margin:20px 0}
+
+.setting label{
+  display:block;
+  margin-bottom:9px;
+  font-weight:bold;
+}
+
+.setting select{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.close-btn{
+  background:var(--blue);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:11px 20px;
+  cursor:pointer;
+}
+
+@media(max-width:700px){
+  .sidebar{
+    position:fixed;
+    z-index:10;
+    left:-270px;
+    top:0;
+    bottom:0;
+    transition:.25s;
+  }
+  .sidebar.open{left:0}
+  .menu-mobile{display:block}
+  .welcome{margin-top:10vh}
+  .welcome h1{font-size:23px}
+  .message-content{max-width:90%}
+}
 </style>
 </head>
+
 <body>
-<header>
-<div class="logo">JI</div>
-<div>
-<h2>JI AI</h2>
-<small>Your intelligent assistant</small>
-</div>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <span class="logo-icon">JI</span>
+    JI AI
+  </div>
+
+  <button class="new-chat" onclick="newChat()">＋ Nouveau chat</button>
+
+  <div class="menu-title">HISTORIQUE</div>
+  <div class="history" id="history"></div>
+
+  <div class="sidebar-bottom">
+    <button class="settings-btn" onclick="openSettings()">⚙ Paramètres</button>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <button class="menu-mobile" onclick="toggleMenu()">☰</button>
+  <strong>JI AI</strong>
+  <span>Assistant intelligent</span>
 </header>
 
-<main>
-<section class="welcome">
-<h1> Tongasoa ao amin'ny JI AI </h1>
-<p>Manampy anao amin'ny asa sy ny fianarana.</p>
+<section class="chat-area" id="chatArea">
+
+  <div class="welcome" id="welcome">
+    <div class="welcome-logo">JI</div>
+    <h1>Salut Martino ! 👋</h1>
+    <p>Inona no azoko anampiana anao androany?</p>
+
+    <div class="color-line">
+      <span class="color-dot" style="background:#2563eb"></span>
+      <span class="color-dot" style="background:#7c3aed"></span>
+      <span class="color-dot" style="background:#06b6d4"></span>
+      <span class="color-dot" style="background:#10b981"></span>
+      <span class="color-dot" style="background:#f59e0b"></span>
+    </div>
+  </div>
+
+  <div class="messages" id="messages"></div>
 </section>
 
-<div id="chat" class="chat">
-<div class="msg bot">Salama! Izaho dia JI AI. Inona no azoko anampiana anao?</div>
-</div>
+<section class="input-section">
+  <div class="input-box">
+    <textarea id="question"
+      placeholder="Écris ton message..."
+      rows="1"
+      onkeydown="handleKey(event)"></textarea>
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="note">JI AI · Assistant intelligent</div>
+</section>
 
-<div class="controls">
-<textarea id="question" rows="2" placeholder="Soraty eto ny hafatrao..."></textarea>
-<button onclick="sendMessage()">Alefa</button>
-</div>
-
-<div class="menu">
-<button onclick="showSettings()">⚙️ Settings</button>
-<button onclick="clearChat()">🗑️ Hamafa chat</button>
-</div>
-
-<div id="settings" class="settings">
-<h3>⚙️ Paramètres</h3>
-<p>Fiteny</p>
-<select id="language">
-<option>Malagasy</option>
-<option>Français</option>
-<option>English</option>
-</select>
-<p>Karazana feo</p>
-<select id="voice">
-<option>Lehilahy 1</option>
-<option>Lehilahy 2</option>
-<option>Lehilahy 3</option>
-<option>Vehivavy 1</option>
-<option>Vehivavy 2</option>
-<option>Vehivavy 3</option>
-</select>
-<p>Endrika</p>
-<select id="theme">
-<option>Dark blue</option>
-<option>Light</option>
-</select>
-<p class="note">Ny feo sy ny valin'ny AI dia mbola mila fampifandraisana amin'ny serivisy AI.</p>
-<button onclick="showSettings()">Hiverina</button>
-</div>
 </main>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <h2>⚙ Paramètres</h2>
+
+    <div class="setting">
+      <label>Langue</label>
+      <select id="language">
+        <option value="mg">Malagasy</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="setting">
+      <label>Voix</label>
+      <select id="voice">
+        <option>Homme 1</option>
+        <option>Homme 2</option>
+        <option>Homme 3</option>
+        <option>Femme 1</option>
+        <option>Femme 2</option>
+        <option>Femme 3</option>
+      </select>
+    </div>
+
+    <div class="setting">
+      <label>Apparence</label>
+      <select id="appearance" onchange="changeTheme()">
+        <option value="light">Clair</option>
+        <option value="dark">Sombre</option>
+      </select>
+    </div>
+
+    <button class="settings-btn" onclick="clearChat()">
+      🗑 Effacer la conversation
+    </button>
+
+    <br><br>
+    <button class="close-btn" onclick="closeSettings()">Fermer</button>
+  </div>
+</div>
 
 <script>
+const messages=document.getElementById("messages");
+const question=document.getElementById("question");
+const welcome=document.getElementById("welcome");
+const historyBox=document.getElementById("history");
+
+function addMessage(text,type){
+  const message=document.createElement("div");
+  message.className="message "+type;
+
+  const content=document.createElement("div");
+  content.className="message-content";
+  content.textContent=text;
+
+  message.appendChild(content);
+  messages.appendChild(message);
+}
+
 function sendMessage(){
- const input=document.getElementById("question");
- const chat=document.getElementById("chat");
- const q=input.value.trim();
- if(!q)return;
- const user=document.createElement("div");
- user.className="msg user";
- user.textContent=q;
- chat.appendChild(user);
- const answer=document.createElement("div");
- answer.className="msg bot";
- answer.textContent="Voaray ny hafatrao. Mbola miandry ny fampifandraisana amin'ny AI tena izy ny JI AI.";
- chat.appendChild(answer);
- input.value="";
- chat.scrollTop=chat.scrollHeight;
+  const value=question.value.trim();
+  if(!value)return;
+
+  welcome.style.display="none";
+  addMessage(value,"user");
+  question.value="";
+
+  addMessage(
+    "Mbola tsy mifandray amin'ny moteur AI ny JI AI. Hampifandraisina amin'ny tena intelligence artificielle amin'ny dingana manaraka.",
+    "bot"
+  );
+
+  const item=document.createElement("div");
+  item.className="history-item";
+  item.textContent=value;
+  historyBox.prepend(item);
+
+  document.getElementById("chatArea").scrollTop=
+    document.getElementById("chatArea").scrollHeight;
 }
-function showSettings(){
- const s=document.getElementById("settings");
- s.style.display=s.style.display==="block"?"none":"block";
+
+function handleKey(event){
+  if(event.key==="Enter"&&!event.shiftKey){
+    event.preventDefault();
+    sendMessage();
+  }
 }
+
+function newChat(){
+  messages.innerHTML="";
+  welcome.style.display="block";
+  question.value="";
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function openSettings(){
+  document.getElementById("settingsModal").style.display="flex";
+}
+
+function closeSettings(){
+  document.getElementById("settingsModal").style.display="none";
+}
+
+function changeTheme(){
+  document.body.classList.toggle(
+    "dark",
+    document.getElementById("appearance").value==="dark"
+  );
+}
+
 function clearChat(){
- document.getElementById("chat").innerHTML='<div class="msg bot">Salama! Inona no azoko anampiana anao?</div>';
+  messages.innerHTML="";
+  historyBox.innerHTML="";
+  welcome.style.display="block";
+  closeSettings();
 }
 </script>
 </body>
