@@ -1,48 +1,113 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="mg">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="JI AI - Assistant intelligent">
-  <title>JI AI</title>
-  <style>
-    :root { color-scheme: light; --blue:#1457c5; --pale:#edf4ff; --ink:#17243a; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Arial,sans-serif; background:#f5f8ff; color:var(--ink); }
-    header { background:var(--blue); color:white; padding:18px 22px; }
-    header h1 { margin:0; font-size:26px; } header p { margin:6px 0 0; }
-    main { max-width:850px; margin:28px auto; padding:0 16px; }
-    .panel { background:white; border-radius:16px; padding:22px; box-shadow:0 5px 24px #193b7012; }
-    .notice { background:var(--pale); border-left:4px solid var(--blue); padding:12px; border-radius:8px; margin-bottom:18px; }
-    #answer { min-height:180px; border:1px solid #d8e2f1; border-radius:10px; padding:14px; white-space:pre-wrap; }
-    textarea { width:100%; min-height:105px; resize:vertical; border:1px solid #cbd7e8; border-radius:10px; padding:13px; font:inherit; }
-    button { background:var(--blue); color:white; border:0; border-radius:9px; padding:12px 18px; font-weight:bold; cursor:pointer; margin-top:10px; }
-    button:focus, textarea:focus { outline:3px solid #9bbdff; outline-offset:2px; }
-    footer { text-align:center; color:#66758c; font-size:13px; padding:22px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JI AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07152e;color:white;font-family:Arial,sans-serif}
+header{background:#102e60;padding:15px;display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:50%;background:#1688ff;display:grid;place-items:center;font-size:20px;font-weight:bold;border:2px solid white}
+header h2{margin:0}
+header small{color:#b9d9ff}
+main{max-width:850px;margin:auto;padding:18px}
+.welcome{text-align:center;padding:25px 10px}
+.welcome h1{color:#62b5ff}
+.chat{height:48vh;overflow-y:auto;padding:12px;background:#0c2042;border-radius:15px}
+.msg{padding:12px 15px;margin:10px 0;border-radius:15px;max-width:85%;line-height:1.5}
+.bot{background:#193c70;margin-right:auto}
+.user{background:#087be5;margin-left:auto}
+.controls{display:flex;gap:8px;margin-top:12px}
+textarea{flex:1;resize:none;border-radius:12px;padding:13px;font-size:16px;min-width:0}
+button{background:#1688ff;color:white;border:0;padding:12px 17px;border-radius:12px;font-weight:bold;cursor:pointer}
+.menu{margin-top:18px;background:#102e60;padding:15px;border-radius:14px}
+.menu button{margin:5px}
+.settings{display:none;margin-top:15px;background:#0c2042;padding:16px;border-radius:14px}
+select{padding:10px;border-radius:8px;margin:8px}
+.note{color:#b8c9df;font-size:13px}
+</style>
 </head>
 <body>
-  <header><h1>JI AI</h1><p>Assistant intelligent</p></header>
-  <main>
-    <section class="panel">
-      <div class="notice"><strong>Tongasoa eto amin'ny JI AI.</strong><br>
-      Ity no endrika fanombohana. Mbola tsy mifandray amin'ny motera AI izy.</div>
-      <h2>Inona no azoko anampiana anao?</h2>
-      <div id="answer" aria-live="polite">Eto no hisehoan'ny valiny rehefa ampifandraisina amin'ny AI ny application.</div>
-      <label for="question"><strong>Hafatrao</strong></label>
-      <textarea id="question" placeholder="Soraty eto ny fanontanianao..."></textarea>
-      <button id="send" type="button">Alefaso</button>
-    </section>
-  </main>
-  <footer>JI AI · Version de démarrage</footer>
-  <script>
-    document.getElementById('send').addEventListener('click', () => {
-      const q = document.getElementById('question').value.trim();
-      const a = document.getElementById('answer');
-      a.textContent = q
-        ? "Voaray ny hafatrao. Mbola tsy nampifandraisina tamin'ny AI ny JI AI, ka tsy mbola afaka mamaly izy."
-        : "Soraty aloha ny hafatrao.";
-    });
-  </script>
+<header>
+<div class="logo">JI</div>
+<div>
+<h2>JI AI</h2>
+<small>Your intelligent assistant</small>
+</div>
+</header>
+
+<main>
+<section class="welcome">
+<h1> Tongasoa ao amin'ny JI AI </h1>
+<p>Manampy anao amin'ny asa sy ny fianarana.</p>
+</section>
+
+<div id="chat" class="chat">
+<div class="msg bot">Salama! Izaho dia JI AI. Inona no azoko anampiana anao?</div>
+</div>
+
+<div class="controls">
+<textarea id="question" rows="2" placeholder="Soraty eto ny hafatrao..."></textarea>
+<button onclick="sendMessage()">Alefa</button>
+</div>
+
+<div class="menu">
+<button onclick="showSettings()">⚙️ Settings</button>
+<button onclick="clearChat()">🗑️ Hamafa chat</button>
+</div>
+
+<div id="settings" class="settings">
+<h3>⚙️ Paramètres</h3>
+<p>Fiteny</p>
+<select id="language">
+<option>Malagasy</option>
+<option>Français</option>
+<option>English</option>
+</select>
+<p>Karazana feo</p>
+<select id="voice">
+<option>Lehilahy 1</option>
+<option>Lehilahy 2</option>
+<option>Lehilahy 3</option>
+<option>Vehivavy 1</option>
+<option>Vehivavy 2</option>
+<option>Vehivavy 3</option>
+</select>
+<p>Endrika</p>
+<select id="theme">
+<option>Dark blue</option>
+<option>Light</option>
+</select>
+<p class="note">Ny feo sy ny valin'ny AI dia mbola mila fampifandraisana amin'ny serivisy AI.</p>
+<button onclick="showSettings()">Hiverina</button>
+</div>
+</main>
+
+<script>
+function sendMessage(){
+ const input=document.getElementById("question");
+ const chat=document.getElementById("chat");
+ const q=input.value.trim();
+ if(!q)return;
+ const user=document.createElement("div");
+ user.className="msg user";
+ user.textContent=q;
+ chat.appendChild(user);
+ const answer=document.createElement("div");
+ answer.className="msg bot";
+ answer.textContent="Voaray ny hafatrao. Mbola miandry ny fampifandraisana amin'ny AI tena izy ny JI AI.";
+ chat.appendChild(answer);
+ input.value="";
+ chat.scrollTop=chat.scrollHeight;
+}
+function showSettings(){
+ const s=document.getElementById("settings");
+ s.style.display=s.style.display==="block"?"none":"block";
+}
+function clearChat(){
+ document.getElementById("chat").innerHTML='<div class="msg bot">Salama! Inona no azoko anampiana anao?</div>';
+}
+</script>
 </body>
 </html>
