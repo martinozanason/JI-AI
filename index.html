@@ -17,7 +17,7 @@ function add(text,who='bot'){
 function show(page){settings.classList.toggle('open',page==='settings');hero.classList.toggle('hidden',page==='history'||page==='about');messages.classList.toggle('hidden',page==='about');composer.classList.toggle('hidden',page==='about');document.querySelectorAll('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history'){messages.classList.remove('hidden');if(!messages.children.length)add('Tsy mbola misy resaka voatahiry.');}if(page==='about')add('JI AI dia interface de démonstration. Mbola mila ampifandraisina amin’ny moteur IA ny valiny tena izy.');}
 document.querySelectorAll('.nav[data-page]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
 document.getElementById('newChat').onclick=()=>{messages.innerHTML='';add('Salama! 👋 Inona no azoko anampiana anao?');show('home')};
-async function send(){
+async async function send(){
   const input=document.getElementById('prompt');
   const v=input.value.trim();
   if(!v)return;
