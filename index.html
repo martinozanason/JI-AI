@@ -73,7 +73,7 @@ document.querySelectorAll('.eye[data-toggle]').forEach(button=>{button.addEventL
 document.getElementById('save').onclick=()=>{const a=document.getElementById('newCode').value,b=document.getElementById('confirmCode').value;if(a||b){if(a.length<4){alert('Kaody farafahakeliny 4 caractères.');return}if(a!==b){alert('Tsy mitovy ireo kaody roa.');return}localStorage.setItem('ji_demo_code',a);document.getElementById('newCode').value='';document.getElementById('confirmCode').value='';alert('Voatahiry amin’ity navigateur ity ny kaody demo. Tsy fiarovana tena izy izy io.')}else alert('Voatahiry ny paramètres.');localStorage.setItem('ji_lang',document.getElementById('lang')localStorage.setItem('ji_male',document.getElementById('male').value);
 localStorage.setItem('ji_female',document.getElementById('female').value);localStorage.setItem('ji_duration',document.getElementById('settingsDuration').value);
 
-const loginScreen = document.getElementById('loginScreen');const loginButton = const loginButton = document.getElementById('loginButton');
+const loginScreen = document.getElementById('loginScreen');const  = const  = document.getElementById('loginButton');
 loginButton.onclick = function () {
   const savedCode = localStorage.getItem('ji_demo_code');
   const enteredCode = document.getElementById('loginCode').value;
