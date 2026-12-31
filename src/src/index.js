@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const cors = {
@@ -19,6 +20,24 @@ export default {
 
     try {
       const data = await request.json();
+
+      if (data.action === "login") {
+        if (!env.JI_LOGIN_CODE) {
+          return Response.json(
+            { error: "Login not configured" },
+            { status: 500, headers: cors }
+          );
+        }
+
+        if (data.code !== env.JI_LOGIN_CODE) {
+          return Response.json(
+            { error: "Code incorrect" },
+            { status: 401, headers: cors }
+          );
+        }
+
+        return Response.json({ ok: true }, { headers: cors });
+      }
 
       if (!data.message || typeof data.message !== "string") {
         return Response.json(
@@ -44,7 +63,6 @@ export default {
       );
 
       return Response.json(answer, { headers: cors });
-
     } catch (error) {
       return Response.json(
         { error: "AI error. Please try again." },
