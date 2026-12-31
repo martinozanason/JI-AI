@@ -39,7 +39,7 @@ async function send(){
 
     if(!response.ok) throw new Error(data.error||'Erreur');
 
-    add(data.response||data.result?.response||JSON.stringify(data));
+   add(data.choices?.[0]?.message?.content || data.response || data.result?.response || 'Tsy nahazo valiny.');
 
   }catch(error){
     loading.remove();
