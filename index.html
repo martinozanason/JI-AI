@@ -67,7 +67,55 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
     padding:10px;
   }
 }
-</style>
+.recent-section{
+  width:100%;
+  min-width:0;
+  margin-top:14px;
+}
+
+.recent-title{
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+  padding:8px 10px;
+}
+
+.recent-list{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  max-height:40vh;
+  overflow-y:auto;
+  min-width:0;
+}
+
+.recent-chat{
+  width:100%;
+  box-sizing:border-box;
+  text-align:left;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  padding:9px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font:inherit;
+}
+
+.recent-chat:hover,
+.recent-chat.active{
+  background:var(--panel2);
+}
+
+@media(max-width:700px){
+  .recent-section{
+    width:100%;
+    flex-basis:100%;
+  }
+}</style>
 </head>
 <body>
 <div id="loginScreen" class="login-screen">
