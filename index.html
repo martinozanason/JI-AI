@@ -23,15 +23,12 @@ const messages=document.getElementById('messages'),settings=document.getElementB
 function add(text,who='bot'){
   const d=document.createElement('div');
   d.className='bubble '+who;
-
-  const content=document.createElement('span');
-  content.textContent=text;
-  d.appendChild(content);
+  d.textContent=text;
 
   if(who==='bot' && !text.includes('noforonin’i Prince Mart')){
     const btn=document.createElement('button');
     btn.className='hearJI';
-    btn.textContent='🔊 ecouter';
+    btn.textContent='🔊 ÉCOUTER';
     btn.dataset.text=text;
     d.appendChild(btn);
   }
