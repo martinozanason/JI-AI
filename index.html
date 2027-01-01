@@ -149,7 +149,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
    <div id="composer" class="composer">
   <input id="prompt" placeholder="Soraty eto ny hafatrao..." autocomplete="off">
   <button id="send">Alefa ➤</button>
-  <button id="webSearch" type="button">🔎 Mitadiava amin'ny Internet</button>
 </div>
   </section>
   <section id="historyPage" class="page"><h2>Historique</h2><p class="muted">Ireo resaka voatahiry amin’ity navigateur ity.</p><div id="historyList"></div><button id="clearHistory" type="button">Fafana ny historique</button></section>
@@ -281,20 +280,7 @@ async function send(){
    input.focus();
  }
 }
-$('send').addEventListener('click',send);$('webSearch').addEventListener('click',()=>{
-  const q=$('prompt').value.trim() ||
-    [...conversation].reverse().find(item=>item.who==='user')?.text || '';
-
-  if(!q){
-    $('prompt').focus();
-    return;
-  }
-
-  window.open(
-    'https://www.google.com/search?q='+encodeURIComponent(q),
-    '_blank'
-  );
-});$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('send').addEventListener('click',send);$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.addEventListener('click',e=>{const b=e.target.closest('.hearJI');if(!b)return;if(!('speechSynthesis'in window)){alert('Tsy manohana famakiana feo ity navigateur ity.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);const lang=$('language').value;u.lang=lang==='mg'?'fr-FR':lang==='en'?'en-US':'fr-FR';speechSynthesis.speak(u)});
 function show(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('open'));$(page+'Page').classList.add('open');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory()}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
