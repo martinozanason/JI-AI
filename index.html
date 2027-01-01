@@ -65,39 +65,20 @@ document.getElementById('save').onclick=()=>{const a=document.getElementById('ne
 const loginScreen = document.getElementById('loginScreen');
 const loginButton = document.getElementById('loginButton');
 
-loginButton.onclick = async function () {
+loginButton.onclick = function () {
+  const savedCode = localStorage.getItem('ji_demo_code');
   const enteredCode = document.getElementById('loginCode').value;
   const minutes = Number(document.getElementById('loginDuration').value);
-  const errorBox = document.getElementById('loginError');
 
-  errorBox.textContent = 'Connexion...';
-
-  try {
-    const response = await fetch('https://ji-ai.martinozanason.workers.dev/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'login',
-        code: enteredCode
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-      errorBox.textContent = 'Code incorrect !';
-      return;
-    }
-
-    sessionStorage.setItem('ji_login_until', Date.now() + minutes * 60000);
-    loginScreen.style.display = 'none';
-
-  } catch (error) {
-    errorBox.textContent = 'Erreur de connexion. Réessayez.';
+  if (!savedCode || enteredCode !== savedCode) {
+    document.getElementById('loginError').textContent = 'Code incorrect !';
+    return;
   }
+
+  sessionStorage.setItem('ji_login_until', Date.now() + minutes * 60000);
+  loginScreen.style.display = 'none';
 };
 
 if (Number(sessionStorage.getItem('ji_login_until')) > Date.now()) {
   loginScreen.style.display = 'none';
-}
-</script></body></html>
+}</script></body></html>
