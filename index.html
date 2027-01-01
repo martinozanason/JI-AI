@@ -127,6 +127,41 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
     width:100%;
     flex-basis:100%;
   }
+}.file-preview{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:8px 12px;
+  min-width:0;
+}
+
+.file-preview:empty{
+  display:none;
+}
+
+.file-chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:100%;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel2);
+  color:var(--text);
+  font-size:13px;
+}
+
+.file-chip span{
+  overflow-wrap:anywhere;
+}
+
+.file-remove{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:17px;
 }</style>
 </head>
 <body>
@@ -158,6 +193,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   <section id="homePage" class="page open">
    <div id="hero" class="hero"><h1>Salut Martino ! 👋 </h1><p>Inona no azoko anampiana anao androany?</p></div>
    <div id="messages" class="messages"></div>
+    <div id="filePreview" class="file-preview"></div>
    <div id="composer" class="composer">
   <input id="prompt" placeholder="Soraty eto ny hafatrao..." autocomplete="off">
 
@@ -173,23 +209,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
 
   <button id="send">Alefa ➤</button>
 </div>
-  <input id="prompt" placeholder="Soraty eto ny hafatrao..." autocomplete="off">
 
-  <button id="attachBtn" type="button" title="Ampidiro fichier">📎</button>
-
-  <input
-    id="fileInput"
-    type="file"
-    accept=".jpg,.jpeg,.png,.pdf,.docx,.txt,image/jpeg,image/png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-    multiple
-    hidden
-  >
-
-  <button id="send">Alefa ➤</button>
-</div>
-  <input id="prompt" placeholder="Soraty eto ny hafatrao..." autocomplete="off">
-  <button id="send">Alefa ➤</button>
-</div>
   </section>
   <section id="historyPage" class="page"><h2>Historique</h2><p class="muted">Ireo resaka voatahiry amin’ity navigateur ity.</p><div id="historyList"></div><button id="clearHistory" type="button">Fafana ny historique</button></section>
   <section id="settingsPage" class="page">
@@ -204,6 +224,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   <section id="aboutPage" class="page"><h2>Momba ny JI AI</h2><p>JI AI dia interface noforonina hampifandray anao amin’ny assistant AI.</p></section>
  </main>
 </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script>
 const API='https://ji-ai.martinozanason.workers.dev/';
 const $=id=>document.getElementById(id);
@@ -254,15 +276,113 @@ function add(text,who='bot',withVoice=true){
 }
 function saveHistory(){try{localStorage.setItem('ji_history',JSON.stringify(conversation.slice(-100)))}catch(e){}}
 function renderHistory(){const box=$('historyList');box.innerHTML='';let items=[];try{items=JSON.parse(localStorage.getItem('ji_history')||'[]')}catch(e){}if(!items.length){box.textContent='Tsy mbola misy resaka voatahiry.';return}items.forEach(item=>{const p=document.createElement('p');p.className='bubble '+(item.who==='user'?'user':'bot');p.textContent=(item.who==='user'?'Ianao: ':'JI AI: ')+item.text;box.appendChild(p)})}
+async function readSelectedFiles(){
+  const images = [];
+  const documents = [];
+  let imageBytes = 0;
+
+  for(const file of selectedFiles){
+    const name = file.name;
+
+    if(/\.(jpg|jpeg|png)$/i.test(name)){
+      imageBytes += file.size;
+
+      if(imageBytes > 4 * 1024 * 1024){
+        throw new Error('Lehibe loatra ny fitambaran’ny sary. Maximum 4 MB.');
+      }
+
+      const extension = name.split('.').pop().toLowerCase();
+      const mime = extension === 'png' ? 'image/png' : 'image/jpeg';
+
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+
+      for(let i=0;i<bytes.length;i+=32768){
+        binary += String.fromCharCode(
+          ...bytes.subarray(i,i+32768)
+        );
+      }
+
+      images.push({
+        name,
+        dataUrl: `data:${mime};base64,${btoa(binary)}`
+      });
+
+    }else if(/\.pdf$/i.test(name)){
+      if(!window.pdfjsLib){
+        throw new Error('Tsy tafiditra ny PDF reader.');
+      }
+
+      const pdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(await file.arrayBuffer())
+      }).promise;
+
+      const pages = [];
+
+      for(let i=1;i<=Math.min(pdf.numPages,40);i++){
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+
+        pages.push(
+          content.items.map(item=>item.str || '').join(' ')
+        );
+      }
+
+      documents.push(
+        `[PDF: ${name}]\n${pages.join('\n')}`
+      );
+
+    }else if(/\.docx$/i.test(name)){
+      if(!window.mammoth){
+        throw new Error('Tsy tafiditra ny Word reader.');
+      }
+
+      const result = await mammoth.extractRawText({
+        arrayBuffer: await file.arrayBuffer()
+      });
+
+      documents.push(
+        `[WORD: ${name}]\n${result.value}`
+      );
+
+    }else if(/\.txt$/i.test(name)){
+      documents.push(
+        `[TEXT: ${name}]\n${await file.text()}`
+      );
+    }
+  }
+
+  return {
+    images,
+    documentText: documents.join('\n\n').slice(0,30000)
+  };
+  }
+
 async function send(){
- const input=$('prompt'),v=input.value.trim();
- if(!v)return;
+ const input=$('prompt');
+ const v=input.value.trim();
+
+ if(!v && selectedFiles.length===0)return;
+
+ let filePayload;
+
+ try{
+   filePayload=await readSelectedFiles();
+ }catch(error){
+   alert(error.message || 'Tsy afaka mamaky ilay fichier.');
+   return;
+ }
+
+ const displayText=[
+   v,
+   ...selectedFiles.map(file=>'📎 '+file.name)
+ ].filter(Boolean).join('\n');
 
  if(!activeChatId){
    activeChatId=String(Date.now());
    chats.push({
      id:activeChatId,
-     title:v.length>32?v.slice(0,32)+'…':v,
+     title:(displayText || 'Fichier').slice(0,32),
      messages:[],
      updatedAt:Date.now()
    });
@@ -270,9 +390,8 @@ async function send(){
 
  const chat=chats.find(c=>c.id===activeChatId);
 
- add(v,'user',false);
- conversation.push({who:'user',text:v});
- input.value='';
+ add(displayText,'user',false);
+conversation.push({who:'user',text:displayText});
 
  chat.messages=conversation.slice();
  chat.updatedAt=Date.now();
@@ -320,7 +439,57 @@ async function send(){
    input.focus();
  }
 }
-$('send').addEventListener('click',send);$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+  let selectedFiles = [];
+
+function renderFilePreview(){
+  const preview = $('filePreview');
+  preview.innerHTML = '';
+
+  selectedFiles.forEach((file,index)=>{
+    const chip = document.createElement('div');
+    chip.className = 'file-chip';
+
+    const name = document.createElement('span');
+    name.textContent = '📎 ' + file.name;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'file-remove';
+    remove.textContent = '×';
+
+    remove.onclick = ()=>{
+      selectedFiles.splice(index,1);
+      renderFilePreview();
+    };
+
+    chip.append(name,remove);
+    preview.appendChild(chip);
+  });
+}
+
+$('fileInput').addEventListener('change',()=>{
+  const files = Array.from($('fileInput').files || []);
+  const allowed = /\.(jpg|jpeg|png|pdf|docx|txt)$/i;
+
+  const valid = files.filter(file=>{
+    if(!allowed.test(file.name)){
+      alert('Format fichier tsy azo ampiasaina.');
+      return false;
+    }
+
+    if(file.size > 8 * 1024 * 1024){
+      alert('Lehibe loatra ilay fichier. Maximum 8 MB.');
+      return false;
+    }
+
+    return true;
+  });
+
+  selectedFiles = [...selectedFiles,...valid].slice(0,5);
+
+  renderFilePreview();
+  $('fileInput').value = '';
+});
 document.addEventListener('click',e=>{const b=e.target.closest('.hearJI');if(!b)return;if(!('speechSynthesis'in window)){alert('Tsy manohana famakiana feo ity navigateur ity.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);const lang=$('language').value;u.lang=lang==='mg'?'fr-FR':lang==='en'?'en-US':'fr-FR';speechSynthesis.speak(u)});
 function show(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('open'));$(page+'Page').classList.add('open');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory()}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
