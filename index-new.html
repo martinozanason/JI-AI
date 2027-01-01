@@ -84,8 +84,7 @@ $('loginButton').addEventListener('click',async()=>{
  err.textContent='Connexion...';$('loginButton').disabled=true;
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',code})});const data=await r.json();if(!r.ok||!data.ok){err.textContent='Code incorrect !';return}sessionStorage.setItem('ji_login_until',String(Date.now()+minutes*60000));$('loginScreen').style.display='none'}
  catch(e){err.textContent='Erreur de connexion. Réessayez.'}
- finally{$('loginButton').disabled=false}
-});
+ finally{$('loginButton').disabled=false});
 if(Number(sessionStorage.getItem('ji_login_until'))>Date.now())$('loginScreen').style.display='none';
 const savedLang=localStorage.getItem('ji_language');if(savedLang)$('language').value=savedLang;
 </script>
