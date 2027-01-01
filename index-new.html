@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JI AI</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--panel2:#18233d;--text:#eef3ff;--muted:#aab6d3;--accent:#4da3ff;--line:#263452}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#18284a,var(--bg) 55%);color:var(--text);font:15px Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#071326;font-weight:700}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{background:#0d1528;border-right:1px solid var(--line);padding:22px 16px}.brand{font-size:25px;font-weight:900;margin:4px 8px 28px}.brand span{color:#55b4ff}.nav{display:block;width:100%;text-align:left;margin:7px 0;background:transparent;color:var(--muted)}.nav.active,.nav:hover{background:var(--panel2);color:white}.main{display:flex;flex-direction:column;min-width:0;max-width:1000px;width:100%;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top small{color:var(--muted)}.hero{text-align:center;padding:48px 12px 25px}.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}.hero p{color:var(--muted)}.messages{flex:1;overflow:auto;padding:10px 0 22px;min-height:180px}.bubble{max-width:82%;padding:14px 16px;border-radius:16px;margin:12px 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:var(--panel2);border:1px solid var(--line)}.user{background:#174a7c;margin-left:auto}.hearJI{display:block;margin-top:10px;background:#263b60;color:white;padding:7px 11px;font-size:12px}.composer{display:flex;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:15px}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:8px}.page{display:none}.page.open{display:block}.settings{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:16px;margin-top:20px}.field{margin:16px 0}.field label{display:block;color:var(--muted);margin-bottom:7px}.field input,.field select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0b1428;color:white}.hidden{display:none!important}.login-screen{position:fixed;inset:0;background:#080d1b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}.login-card{width:min(390px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:25px}.login-card h2{margin-top:0}.error{color:#ff9292;min-height:22px}.muted{color:var(--muted)}@media(max-width:700px){.app{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.brand{font-size:20px;margin:5px 8px}.nav{width:auto;margin:0;padding:9px}.main{padding:14px}.bubble{max-width:94%}.hero{padding-top:30px}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="brand">⚡ JI <span>AI</span></div>
+  <h2>Connexion</h2>
+  <p class="muted">Ampidiro ny code fidirana.</p>
+  <div class="field"><label for="loginCode">Code</label><input id="loginCode" type="password" autocomplete="off" placeholder="Code de connexion"></div>
+  <div class="field"><label for="loginDuration">Faharetan’ny session</label><select id="loginDuration"><option value="30">30 minitra</option><option value="60" selected>1 ora</option><option value="180">3 ora</option><option value="1440">24 ora</option></select></div>
+  <button id="loginButton" style="width:100%">CONNEXION</button><p id="loginError" class="error"></p>
+ </div>
+</div>
+<div class="app">
+ <aside class="side">
+  <div class="brand">⚡ JI <span>AI</span></div>
+  <button class="nav active" data-page="home">⌂ Chat</button>
+  <button class="nav" data-page="history">◷ Historique</button>
+  <button class="nav" data-page="settings">⚙ Paramètres</button>
+  <button class="nav" data-page="about">ⓘ À propos</button>
+ </aside>
+ <main class="main">
+  <div class="top"><div><strong>JI AI</strong><br><small>Assistant intelligent</small></div><button id="newChat">+ Nouveau chat</button></div>
+  <section id="homePage" class="page open">
+   <div id="hero" class="hero"><h1>Salut Martino ! 👋</h1><p>Inona no azoko anampiana anao androany?</p></div>
+   <div id="messages" class="messages"></div>
+   <div id="composer" class="composer"><input id="prompt" placeholder="Soraty eto ny hafatrao..." autocomplete="off"><button id="send">Alefa ➤</button></div>
+  </section>
+  <section id="historyPage" class="page"><h2>Historique</h2><p class="muted">Ireo resaka voatahiry amin’ity navigateur ity.</p><div id="historyList"></div><button id="clearHistory" type="button">Fafana ny historique</button></section>
+  <section id="settingsPage" class="page">
+   <h2>Paramètres</h2><div class="settings">
+    <div class="field"><label for="language">Fiteny</label><select id="language"><option value="mg">Malagasy</option><option value="fr">Français</option><option value="en">English</option></select></div>
+    <div class="field"><label for="theme">Thème</label><select id="theme"><option value="dark">Sombre</option><option value="light">Clair</option></select></div>
+    <div class="field"><label for="male">Feo lehilahy</label><select id="male"><option value="Sasuke (demo)">Sasuke (demo)</option><option value="Feo lehilahy 2">Feo lehilahy 2</option><option value="Feo lehilahy 3">Feo lehilahy 3</option></select></div>
+    <div class="field"><label for="female">Feo vehivavy</label><select id="female"><option value="Sakura (demo)">Sakura (demo)</option><option value="Feo vehivavy 2">Feo vehivavy 2</option><option value="Feo vehivavy 3">Feo vehivavy 3</option></select></div>
+    <p class="muted">Fanamarihana: miankina amin’ny navigateur sy ny feo misy ao amin’ny fitaovana ny feo tena azo ampiasaina.</p>
+   </div>
+  </section>
+  <section id="aboutPage" class="page"><h2>Momba ny JI AI</h2><p>JI AI dia interface noforonina hampifandray anao amin’ny assistant AI.</p></section>
+ </main>
+</div>
+<script>
+const API='https://ji-ai.martinozanason.workers.dev/';
+const $=id=>document.getElementById(id);
+const messages=$('messages');
+let conversation=[];
+function add(text,who='bot',withVoice=true){
+ const d=document.createElement('div');d.className='bubble '+who;
+ const body=document.createElement('div');body.textContent=text;d.appendChild(body);
+ if(who==='bot'&&withVoice&&!text.includes('noforonin’i Prince Mart')){const b=document.createElement('button');b.className='hearJI';b.textContent='🔊 HENOY';b.dataset.text=text;d.appendChild(b)}
+ messages.appendChild(d);messages.scrollTop=messages.scrollHeight;return d;
+}
+function saveHistory(){try{localStorage.setItem('ji_history',JSON.stringify(conversation.slice(-100)))}catch(e){}}
+function renderHistory(){const box=$('historyList');box.innerHTML='';let items=[];try{items=JSON.parse(localStorage.getItem('ji_history')||'[]')}catch(e){}if(!items.length){box.textContent='Tsy mbola misy resaka voatahiry.';return}items.forEach(item=>{const p=document.createElement('p');p.className='bubble '+(item.who==='user'?'user':'bot');p.textContent=(item.who==='user'?'Ianao: ':'JI AI: ')+item.text;box.appendChild(p)})}
+async function send(){
+ const input=$('prompt'),v=input.value.trim();if(!v)return;
+ add(v,'user',false);conversation.push({who:'user',text:v});input.value='';
+ const loading=add('JI AI mamaly...', 'bot',false);$('send').disabled=true;
+ try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});const data=await response.json();loading.remove();if(!response.ok)throw new Error(data.error||'Erreur');const answer=data.choices?.[0]?.message?.content||data.response||data.result?.response||'Tsy nahazo valiny.';add(answer);conversation.push({who:'bot',text:answer});saveHistory()}
+ catch(error){loading.remove();add('Tsy afaka mifandray amin’ny AI. Andramo indray azafady.');}
+ finally{$('send').disabled=false;input.focus()}
+}
+$('send').addEventListener('click',send);$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.addEventListener('click',e=>{const b=e.target.closest('.hearJI');if(!b)return;if(!('speechSynthesis'in window)){alert('Tsy manohana famakiana feo ity navigateur ity.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);const lang=$('language').value;u.lang=lang==='mg'?'fr-FR':lang==='en'?'en-US':'fr-FR';speechSynthesis.speak(u)});
+function show(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('open'));$(page+'Page').classList.add('open');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory()}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
+$('newChat').addEventListener('click',()=>{messages.innerHTML='';conversation=[];add('Salama! 👋 Inona no azoko anampiana anao?');show('home')});
+$('clearHistory').addEventListener('click',()=>{localStorage.removeItem('ji_history');renderHistory()});
+$('language').addEventListener('change',e=>localStorage.setItem('ji_language',e.target.value));
+$('theme').addEventListener('change',e=>{if(e.target.value==='light'){document.documentElement.style.setProperty('--bg','#edf2fb');document.documentElement.style.setProperty('--panel','#fff');document.documentElement.style.setProperty('--panel2','#e4ebf7');document.documentElement.style.setProperty('--text','#15213a');document.documentElement.style.setProperty('--muted','#52617b')}else{location.reload()}});
+$('loginButton').addEventListener('click',async()=>{
+ const code=$('loginCode').value,minutes=Number($('loginDuration').value),err=$('loginError');if(!code){err.textContent='Ampidiro aloha ny code.';return}
+ err.textContent='Connexion...';$('loginButton').disabled=true;
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',code})});const data=await r.json();if(!r.ok||!data.ok){err.textContent='Code incorrect !';return}sessionStorage.setItem('ji_login_until',String(Date.now()+minutes*60000));$('loginScreen').style.display='none'}
+ catch(e){err.textContent='Erreur de connexion. Réessayez.'}
+ finally{$('loginButton').disabled=false}
+});
+if(Number(sessionStorage.getItem('ji_login_until'))>Date.now())$('loginScreen').style.display='none';
+const savedLang=localStorage.getItem('ji_language');if(savedLang)$('language').value=savedLang;
+</script>
+</body>
+</html>
