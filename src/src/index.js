@@ -72,16 +72,21 @@ export default {
           : messageText;
 
       const stopWords = new Set([
-        "inona", "ny", "vaovao", "farany", "momba",
-        "amin", "amin'ny", "mba", "azafady", "omeo",
-        "loharano", "azo", "hamarinina", "ahoana",
-        "ary", "dia", "ve", "no", "ho", "fa",
-        "what", "the", "is", "about", "latest",
-        "please", "and", "for", "how", "with",
-        "from", "are", "les", "des", "une",
-        "pour", "dans", "est", "que"
-      ]);
-
+  "inona", "ny", "vaovao", "farany", "momba",
+  "amin", "amin'ny", "mba", "azafady", "omeo",
+  "loharano", "azo", "hamarinina", "ahoana",
+  "ary", "dia", "ve", "no", "ho", "fa",
+  "atao", "hoe", "telo", "mifandraika",
+  "izany", "ireo", "ity", "io", "koa",
+  "what", "the", "is", "about", "latest",
+  "please", "and", "for", "how", "with",
+  "from", "are", "les", "des", "une",
+  "pour", "dans", "est", "que",
+  "give", "three", "sources", "source",
+  "relevant", "reliable", "find", "search",
+  
+  "definition", "meaning", "explain", "links"
+]);
       const searchQuery = queryText
         .toLowerCase()
         .replace(/[^\p{L}\p{N}\s]/gu, " ")
@@ -149,63 +154,88 @@ try {
               result.url
             ).toLowerCase();
 
-            const score = queryTerms.filter(term =>
-              text.includes(term)
-            ).length;
+            const titleText = (result.title || "")
+  .toLowerCase()
+  .replace(/[^\p{L}\p{N}\s]/gu, " ");
 
-            return { result, domain, score };
-          })
-          .filter(item =>
-            item.domain &&
-            (queryTerms.length === 0 || item.score > 0)
-          )
-          .sort((a, b) => b.score - a.score)
-          .filter((item, index, all) =>
-            all.findIndex(other =>
-              other.domain === item.domain
-            ) === index
-          )
-          .slice(0, 3)
-          .map(item => item.result)
-      : [];
+const descriptionText = (result.description || "")
+  .toLowerCase()
+  .replace(/[^\p{L}\p{N}\s]/gu, " ");
 
+const titleWords = new Set(titleText.split(/\s+/));
+const descriptionWords = new Set(descriptionText.split(/\s+/));
+
+const matchedTerms = queryTerms.filter(term =>
+  titleWords.has(term) || descriptionWords.has(term)
+);
+
+const titleMatches = queryTerms.filter(term =>
+  titleWords.has(term)
+).length;
+
+const requiredMatches = queryTerms.length <= 2
+  ? 1
+  : Math.ceil(queryTerms.length * 0.5);
+
+return {
+  result,
+  domain,
+  score: titleMatches * 3 + matchedTerms.length,
+  matchedCount: matchedTerms.length,
+  requiredMatches
+};
+})
+.filter(item =>
+  item.domain &&
+  item.matchedCount >= item.requiredMatches
+)
+.sort((a, b) => b.score - a.score)
+.filter((item, index, all) =>
+  all.findIndex(other =>
+    other.domain === item.domain
+  ) === index
+)
+.slice(0, 3)
+.map(item => item.result)
+: [];
+    
     sources = await Promise.all(
-      results.map(async result => {
-        try {
-          const contextURL = new URL(
-            "https://puri.li/api/context"
-          );
+  results.map(async result => {
+    try {
+      const contextURL = new URL(
+        "https://puri.li/api/context"
+      );
 
-          contextURL.searchParams.set("url", result.url);
+      contextURL.searchParams.set("url", result.url);
 
-          const contextResponse = await fetch(
-            contextURL.toString()
-          );
+      const contextResponse = await fetch(
+        contextURL.toString()
+      );
 
-          if (contextResponse.ok) {
-            const context = await contextResponse.json();
-
-            return {
-              title: context.title || result.title || "Source",
-              url: result.url,
-              text: (
-                context.content ||
-                context.summary ||
-                result.description ||
-                ""
-              ).slice(0, 4000)
-            };
-          }
-        } catch (error) {}
+      if (contextResponse.ok) {
+        const context = await contextResponse.json();
 
         return {
-          title: result.title || "Source",
+          title: context.title || result.title || "Source",
           url: result.url,
-          text: (result.description || "").slice(0, 1000)
+          text: (
+            context.content ||
+            context.summary ||
+            result.description ||
+            ""
+          ).slice(0, 4000)
         };
-      })
-    );
-  }
+      }
+    } catch (error) {}
+
+    return {
+      title: result.title || "Source",
+      url: result.url,
+      text: (result.description || "").slice(0, 1000)
+    };
+  })
+);
+      }
 } catch (error) {
   sources = [];
 }
