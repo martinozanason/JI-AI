@@ -282,11 +282,14 @@ async function send(){
  }
 }
 $('send').addEventListener('click',send);$('webSearch').addEventListener('click',()=>{
-  const q=$('prompt').value.trim();
+  const q=$('prompt').value.trim() ||
+    [...conversation].reverse().find(item=>item.who==='user')?.text || '';
+
   if(!q){
     $('prompt').focus();
     return;
   }
+
   window.open(
     'https://www.google.com/search?q='+encodeURIComponent(q),
     '_blank'
