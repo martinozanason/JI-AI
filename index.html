@@ -166,6 +166,43 @@ const API='https://ji-ai.martinozanason.workers.dev/';
 const $=id=>document.getElementById(id);
 const messages=$('messages');
 let conversation=[];
+let chats=[];
+let activeChatId=null;
+
+function saveChats(){
+  try{
+    localStorage.setItem('ji_chats',JSON.stringify(chats));
+  }catch(e){}
+}
+
+function loadChats(){
+  try{
+    chats=JSON.parse(localStorage.getItem('ji_chats')||'[]');
+  }catch(e){
+    chats=[];
+  }
+
+  if(!Array.isArray(chats))chats=[];
+
+  if(chats.length===0){
+    let old=[];
+    try{
+      old=JSON.parse(localStorage.getItem('ji_history')||'[]');
+    }catch(e){
+      old=[];
+    }
+
+    if(Array.isArray(old)&&old.length){
+      chats.push({
+        id:String(Date.now()),
+        title:'Discussion précédente',
+        messages:old,
+        updatedAt:Date.now()
+      });
+      saveChats();
+    }
+  }
+}
 function add(text,who='bot',withVoice=true){
  const d=document.createElement('div');d.className='bubble '+who;
  const body=document.createElement('div');body.textContent=text;d.appendChild(body);
@@ -175,18 +212,77 @@ function add(text,who='bot',withVoice=true){
 function saveHistory(){try{localStorage.setItem('ji_history',JSON.stringify(conversation.slice(-100)))}catch(e){}}
 function renderHistory(){const box=$('historyList');box.innerHTML='';let items=[];try{items=JSON.parse(localStorage.getItem('ji_history')||'[]')}catch(e){}if(!items.length){box.textContent='Tsy mbola misy resaka voatahiry.';return}items.forEach(item=>{const p=document.createElement('p');p.className='bubble '+(item.who==='user'?'user':'bot');p.textContent=(item.who==='user'?'Ianao: ':'JI AI: ')+item.text;box.appendChild(p)})}
 async function send(){
- const input=$('prompt'),v=input.value.trim();if(!v)return;
- add(v,'user',false);conversation.push({who:'user',text:v});input.value='';
- const loading=add("JI AI dia noforonin'i Martino", 'bot',false);$('send').disabled=true;
- try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});const data=await response.json();loading.remove();if(!response.ok)throw new Error(data.error||'Erreur');const answer=data.choices?.[0]?.message?.content||data.response||data.result?.response||'Tsy nahazo valiny.';add(answer);conversation.push({who:'bot',text:answer});saveHistory()}
- catch(error){loading.remove();add('Tsy afaka mifandray amin’ny AI. Andramo indray azafady.');}
- finally{$('send').disabled=false;input.focus()}
+ const input=$('prompt'),v=input.value.trim();
+ if(!v)return;
+
+ if(!activeChatId){
+   activeChatId=String(Date.now());
+   chats.push({
+     id:activeChatId,
+     title:v.length>32?v.slice(0,32)+'…':v,
+     messages:[],
+     updatedAt:Date.now()
+   });
+ }
+
+ const chat=chats.find(c=>c.id===activeChatId);
+
+ add(v,'user',false);
+ conversation.push({who:'user',text:v});
+ input.value='';
+
+ chat.messages=conversation.slice();
+ chat.updatedAt=Date.now();
+ saveChats();
+ renderRecent();
+
+ const loading=add("JI AI dia noforonin'i Martino",'bot',false);
+ $('send').disabled=true;
+
+ try{
+   const response=await fetch(API,{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({message:v})
+   });
+
+   const data=await response.json();
+   loading.remove();
+
+   if(!response.ok)throw new Error(data.error||'Erreur');
+
+   const answer=data.choices?.[0]?.message?.content||
+     data.response||data.result?.response||'Tsy nahazo valiny.';
+
+   add(answer);
+   conversation.push({who:'bot',text:answer});
+
+   chat.messages=conversation.slice();
+   chat.updatedAt=Date.now();
+   saveChats();
+   renderRecent();
+   saveHistory();
+
+ }catch(error){
+   loading.remove();
+   add('Tsy afaka mifandray amin’ny AI. Andramo indray azafady.');
+ }finally{
+   $('send').disabled=false;
+   input.focus();
+ }
 }
 $('send').addEventListener('click',send);$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.addEventListener('click',e=>{const b=e.target.closest('.hearJI');if(!b)return;if(!('speechSynthesis'in window)){alert('Tsy manohana famakiana feo ity navigateur ity.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);const lang=$('language').value;u.lang=lang==='mg'?'fr-FR':lang==='en'?'en-US':'fr-FR';speechSynthesis.speak(u)});
 function show(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('open'));$(page+'Page').classList.add('open');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory()}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
-$('newChat').addEventListener('click',()=>{messages.innerHTML='';conversation=[];add('Salama! 👋 Inona no azoko anampiana anao?');show('home')});
+$('newChat').addEventListener('click',()=>{
+  messages.innerHTML='';
+  conversation=[];
+  activeChatId=null;
+  add('Salama! 👋 Inona no azoko anampiana anao?');
+  show('home');
+  renderRecent();
+});
 $('clearHistory').addEventListener('click',()=>{localStorage.removeItem('ji_history');renderHistory()});
 $('language').addEventListener('change',e=>localStorage.setItem('ji_language',e.target.value));
 $('theme').addEventListener('change',e=>{if(e.target.value==='light'){document.documentElement.style.setProperty('--bg','#edf2fb');document.documentElement.style.setProperty('--panel','#fff');document.documentElement.style.setProperty('--panel2','#e4ebf7');document.documentElement.style.setProperty('--text','#15213a');document.documentElement.style.setProperty('--muted','#52617b')}else{location.reload()}});
@@ -199,6 +295,48 @@ finally{$('loginButton').disabled=false;}
 });
 if(Number(sessionStorage.getItem('ji_login_until'))>Date.now())$('loginScreen').style.display='none';
 const savedLang=localStorage.getItem('ji_language');if(savedLang)$('language').value=savedLang;
-</script>
+function renderRecent(){
+  const box=$('recentChats');
+  if(!box)return;
+  box.innerHTML='';
+
+  const ordered=[...chats].sort(
+    (a,b)=>(b.updatedAt||0)-(a.updatedAt||0)
+  );
+
+  if(!ordered.length){
+    box.textContent='Tsy mbola misy discussion.';
+    return;
+  }
+
+  ordered.forEach(chat=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='recent-chat'+
+      (chat.id===activeChatId?' active':'');
+    b.textContent=chat.title||'Nouvelle discussion';
+    b.onclick=()=>openChat(chat.id);
+    box.appendChild(b);
+  });
+}
+
+function openChat(id){
+  const chat=chats.find(c=>c.id===id);
+  if(!chat)return;
+
+  activeChatId=id;
+  conversation=chat.messages.slice();
+  messages.innerHTML='';
+
+  conversation.forEach(item=>{
+    add(item.text,item.who,item.who==='bot');
+  });
+
+  renderRecent();
+  show('home');
+}
+
+loadChats();
+renderRecent();</script>
 </body>
 </html>
