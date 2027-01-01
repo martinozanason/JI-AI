@@ -100,15 +100,54 @@ try {
   if (searchResponse.ok) {
     const searchData = await searchResponse.json();
 
-    const results = Array.isArray(searchData.results)
-      ? searchData.results
-          .filter(r =>
-            r &&
-            typeof r.url === "string" &&
-            /^https:\/\//i.test(r.url)
-          )
-          .slice(0, 3)
-      : [];
+    const preferredDomains = [
+  "marvel.com",
+  "thewaltdisneycompany.com",
+  "variety.com",
+  "deadline.com",
+  "hollywoodreporter.com",
+  "ew.com",
+  "ign.com",
+  "gamesradar.com",
+  "collider.com",
+  "comingsoon.it"
+];
+
+const results = Array.isArray(searchData.results)
+  ? searchData.results
+      .filter(r => {
+        if (!r || typeof r.url !== "string") return false;
+        if (!/^https:\/\//i.test(r.url)) return false;
+
+        const text = (
+          (r.title || "") + " " +
+          (r.description || "") + " " +
+          r.url
+        ).toLowerCase();
+
+        if (
+          r.url.includes("tv.apple.com") ||
+          /\/show\//i.test(r.url) ||
+          /episode \d|season \d|tv series/i.test(text)
+        ) return false;
+
+        return /avengers/i.test(text) &&
+               /secret[\s-]*wars/i.test(text);
+      })
+      .map(result => {
+        const host = new URL(result.url).hostname
+          .replace(/^www\./, "");
+
+        const priority = preferredDomains.some(domain =>
+          host === domain || host.endsWith("." + domain)
+        ) ? 1 : 0;
+
+        return { result, priority };
+      })
+      .sort((a, b) => b.priority - a.priority)
+      .slice(0, 3)
+      .map(item => item.result)
+  : [];
 
     sources = await Promise.all(results.map(async result => {
       try {
