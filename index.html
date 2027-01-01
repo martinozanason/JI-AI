@@ -245,7 +245,7 @@ async function send(){
      headers:{'Content-Type':'application/json'},
      body:JSON.stringify({
   message:v,
-  history:conversation.map(item=>({
+  history:conversation.slice(0,-1).map(item=>({
     role:item.who==='bot'?'assistant':'user',
     content:item.text
   }))
