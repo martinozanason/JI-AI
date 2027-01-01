@@ -99,9 +99,21 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   padding:9px 10px;
   border-radius:8px;
   cursor:pointer;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  .recent-chat{
+  width:100%;
+  box-sizing:border-box;
+  text-align:left;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  padding:10px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+  font:inherit;
+}
   font:inherit;
 }
 
