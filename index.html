@@ -83,10 +83,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
 <div class="app">
  <aside class="side">
   <div class="brand">⚡ JI <span>AI</span></div>
-  <button class="nav active" data-page="home">⌂ Chat</button>
+   <button class="nav active" data-page="home">⌂ Chat</button>
   <button class="nav" data-page="history">◷ Historique</button>
   <button class="nav" data-page="settings">⚙ Paramètres</button>
   <button class="nav" data-page="about">ⓘ À propos</button>
+
+  <div class="recent-section">
+    <div class="recent-title">Recent</div>
+    <div id="recentChats" class="recent-list"></div>
+  </div>
  </aside>
  <main class="main">
   <div class="top"><div><strong>JI AI</strong><br><small>Assistant intelligent</small></div><button id="newChat">+ Nouveau chat</button></div>
