@@ -243,7 +243,13 @@ async function send(){
    const response=await fetch(API,{
      method:'POST',
      headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({message:v})
+     body:JSON.stringify({
+  message:v,
+  history:conversation.map(item=>({
+    role:item.who==='bot'?'assistant':'user',
+    content:item.text
+  }))
+})
    });
 
    const data=await response.json();
