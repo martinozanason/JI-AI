@@ -66,7 +66,7 @@ function renderHistory(){const box=$('historyList');box.innerHTML='';let items=[
 async function send(){
  const input=$('prompt'),v=input.value.trim();if(!v)return;
  add(v,'user',false);conversation.push({who:'user',text:v});input.value='';
- const loading=add('JI AI dia noforonin'i Martino', 'bot',false);$('send').disabled=true;
+ const loading=add("JI AI dia noforonin'i Martino", 'bot',false);$('send').disabled=true;
  try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});const data=await response.json();loading.remove();if(!response.ok)throw new Error(data.error||'Erreur');const answer=data.choices?.[0]?.message?.content||data.response||data.result?.response||'Tsy nahazo valiny.';add(answer);conversation.push({who:'bot',text:answer});saveHistory()}
  catch(error){loading.remove();add('Tsy afaka mifandray amin’ny AI. Andramo indray azafady.');}
  finally{$('send').disabled=false;input.focus()}
