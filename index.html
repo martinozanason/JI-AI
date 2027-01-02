@@ -96,16 +96,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   border:0;
   background:transparent;
   color:var(--text);
-  padding:9px 10px;
-  border-radius:8px;
-  cursor:pointer;
-  .recent-chat{
-  width:100%;
-  box-sizing:border-box;
-  text-align:left;
-  border:0;
-  background:transparent;
-  color:var(--text);
   padding:10px 12px;
   border-radius:8px;
   cursor:pointer;
@@ -114,8 +104,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   line-height:1.4;
   font:inherit;
 }
-  font:inherit;
-}
+  
 
 .recent-chat:hover,
 .recent-chat.active{
@@ -145,7 +134,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   gap:8px;
   max-width:100%;
   padding:8px 12px;
-  border:1px solid var(--border);
+  border:1px solid var(--line);
   border-radius:10px;
   background:var(--panel2);
   color:var(--text);
@@ -227,6 +216,10 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script>
+  if (window.pdfjsLib) {
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 const API='https://ji-ai.martinozanason.workers.dev/';
 const $=id=>document.getElementById(id);
 const messages=$('messages');
@@ -392,6 +385,7 @@ async function send(){
 
  add(displayText,'user',false);
 conversation.push({who:'user',text:displayText});
+input.value = '';
 
  chat.messages=conversation.slice();
  chat.updatedAt=Date.now();
@@ -403,19 +397,21 @@ conversation.push({who:'user',text:displayText});
 
  try{
    const response=await fetch(API,{
-     method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({
-  message:v,
-  history:conversation.slice(0,-1).map(item=>({
-    role:item.who==='bot'?'assistant':'user',
-    content:item.text
-  }))
-})
-   });
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+    message:v || "Azafady, diniho ilay fichier nampidiriko.",
+    documentText:filePayload.documentText,
+    images:filePayload.images,
+    history:conversation.slice(0,-1).map(item=>({
+      role:item.who==='bot'?'assistant':'user',
+      content:item.text
+    }))
+  })
+});
 
-   const data=await response.json();
-   loading.remove();
+const data=await response.json();
+loading.remove();
 
    if(!response.ok)throw new Error(data.error||'Erreur');
 
@@ -430,7 +426,8 @@ conversation.push({who:'user',text:displayText});
    saveChats();
    renderRecent();
    saveHistory();
-
+selectedFiles = [];
+renderFilePreview();
  }catch(error){
    loading.remove();
    add('Tsy afaka mifandray amin’ny AI. Andramo indray azafady.');
@@ -486,10 +483,23 @@ $('fileInput').addEventListener('change',()=>{
   });
 
   selectedFiles = [...selectedFiles,...valid].slice(0,5);
-
   renderFilePreview();
   $('fileInput').value = '';
 });
+
+$('send').addEventListener('click', send);
+
+$('attachBtn').addEventListener('click', () => {
+  $('fileInput').click();
+});
+
+$('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+});
+
 document.addEventListener('click',e=>{const b=e.target.closest('.hearJI');if(!b)return;if(!('speechSynthesis'in window)){alert('Tsy manohana famakiana feo ity navigateur ity.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);const lang=$('language').value;u.lang=lang==='mg'?'fr-FR':lang==='en'?'en-US':'fr-FR';speechSynthesis.speak(u)});
 function show(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('open'));$(page+'Page').classList.add('open');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory()}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
